@@ -5,6 +5,9 @@
 .p2align 2
 ENTRY(__memmove_vector)
 
+    .option push
+    .option arch, +v
+
     beqz    a2, .Ldone
     mv      a6, a0
     
@@ -38,8 +41,9 @@ ENTRY(__memmove_vector)
 .Lcopy32_128:
     add     t0, a1, a2                # srcend = src + count
     add     t1, a0, a2                # dstend = dstin + count
-    
-    vsetvli zero, a2, e8, m2, ta, ma
+
+    li      t2, 32
+    vsetvli zero, t2, e8, m2, ta, ma  # vl=32 for all VLEN
 
     vle8.v  v0, (a1)
     addi    t4, t0, -32
@@ -93,7 +97,8 @@ ENTRY(__memmove_vector)
     sub     a2, a2, t2                # len -= offset
     vse8.v  v3, (a0)
 
-    vsetvli zero, a2, e8, m2, ta, ma
+    li      t2, 32
+    vsetvli zero, t2, e8, m2, ta, ma  # vl=32 for all VLEN
     vle8.v  v0, (a1)                  # A_q B_q
    
     addi    t4, a1, 32
@@ -164,14 +169,16 @@ ENTRY(__memmove_vector)
     vle8.v  v0, (t3)                  
     sub     t4, t4, t2                
     vse8.v  v0, (t4)                  
-    sub     a2, a2, t2                
+    sub     a2, a2, t2
 
+1:
     # ----------  64  ----------
-    vsetvli zero, a2, e8, m2, ta, ma
+    li      t2, 32
+    vsetvli zero, t2, e8, m2, ta, ma  # vl=32 for all VLEN
     addi    t6, t3, -32
-    vle8.v  v4, (t6)       
+    vle8.v  v4, (t6)
     addi    t6, t3, -64
-    vle8.v  v6, (t6)      
+    vle8.v  v6, (t6)
 
     li      t5, 128
     sub     a2, a2, t5
@@ -215,5 +222,7 @@ ENTRY(__memmove_vector)
     mv      a0, a6
     ret
 
+
+    .option pop
 
 END(__memmove_vector)

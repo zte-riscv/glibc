@@ -15,6 +15,7 @@ sysdep_routines += \
   memrchr_vector \
   rawmemchr \
   rawmemchr_vector \
+  rawmemchr-generic \
   memmove \
   memmove-generic \
   memmove_vector \
@@ -25,7 +26,5 @@ sysdep_routines += \
   strlen-generic \
   strlen_vector 
   # sysdep_routines
-
-CFLAGS-memcpy_noalignment.c += -mno-strict-align
 
 endif
