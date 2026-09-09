@@ -4,6 +4,9 @@
 .p2align 2
 ENTRY(__memchr_vector)
 
+    .option push
+    .option arch, +v
+
     beqz    a2, .Lnot_found
     andi    a1, a1, 0xFF
 
@@ -70,5 +73,7 @@ ENTRY(__memchr_vector)
 .Lnot_found:
     li      a0, 0
     ret
+
+    .option pop
 
 END(__memchr_vector)

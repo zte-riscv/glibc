@@ -17,19 +17,15 @@
    <https://www.gnu.org/licenses/>.  */
 
 #include <string.h>
-
-#define RAWMEMCHR __rawmemchr_generic
-
 #if IS_IN(libc)
-# undef libc_hidden_builtin_def
-# define libc_hidden_builtin_def(x)
+#define RAWMEMCHR __rawmemchr_generic
+# undef libc_hidden_def
+# define libc_hidden_def(x)
 
 # undef weak_alias
 # define weak_alias(name, aliasname)
-#endif
 
 #include <string/rawmemchr.c>
 
-#if IS_IN(libc)
-libc_hidden_def (__rawmemchr_generic)
 #endif
+

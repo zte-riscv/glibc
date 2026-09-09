@@ -17,8 +17,22 @@
 .p2align 2
 ENTRY(__memset_vector)
 
+    .option push
+    .option arch, +v, +zicboz
+
+    .option push
+    .option arch, +v, +zicboz
+
     andi    valw, valw, 0xff
+#if __riscv_xlen == 64
+#if __riscv_xlen == 64
     li      tmp1, 0x0101010101010101
+#else
+    li      tmp1, 0x01010101
+#endif
+#else
+    li      tmp1, 0x01010101
+#endif
     mul     val, valw, tmp1
     
     add     dstend, dstin, count
@@ -31,8 +45,22 @@ ENTRY(__memset_vector)
     # --- Small Copy: 8 <= count < 16 ---
     andi    tmp1, count, 8
     beqz    tmp1, 1f
+#if __riscv_xlen == 64
+#if __riscv_xlen == 64
     sd      val, 0(dstin)
     sd      val, -8(dstend)
+#else
+    sw      valw, 0(dstin)
+    sw      valw, 4(dstin)
+    sw      valw, -8(dstend)
+    sw      valw, -4(dstend)
+#endif
+#else
+    sw      valw, 0(dstin)
+    sw      valw, 4(dstin)
+    sw      valw, -8(dstend)
+    sw      valw, -4(dstend)
+#endif
     ret
 
 1:  andi    tmp1, count, 4
@@ -151,5 +179,9 @@ L_tail64:
     vse8.v  v0, (tmp1)
     
     ret
+
+    .option pop
+
+    .option pop
 
 END(__memset_vector)

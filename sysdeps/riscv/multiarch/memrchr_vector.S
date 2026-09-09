@@ -17,12 +17,11 @@
    <https://www.gnu.org/licenses/>. 
 */
 /*
- * Highly optimised memrchr for RISC-V with Vector and Zbb extensions.
+ * Highly optimised memrchr for RISC-V with Vector extension.
  * Finds LAST occurrence of character (reverse search).
  * 
  * Key optimizations:
  *   - Scan backwards: first match found = answer
- *   - Zbb rev8+ctz for instant highest byte position
  *   - Unrolled vector loop (2×m4) for throughput
  *   - Cleaner logic following memchr_vector5 structure
  *   - Efficient alignment and tail handling
@@ -32,6 +31,9 @@
 .text
 .p2align 2
 ENTRY(__memrchr_vector)
+
+    .option push
+    .option arch, +v
 
     beqz    a2, .Lnomatch
     mv      a6, a0                  # srcin_save = srcin
@@ -79,11 +81,12 @@ ENTRY(__memrchr_vector)
     beq     t1, t2, .Lvec_single_match
     
     /* Multiple matches: find the last one */
-    vid.v   v16                     # v16[i] = i
-    vcompress.vm v20, v16, v0       # compress matched position indices
+    vsetvli x0, t0, e16, m8, ta, ma # widen SEW to e16 so index 0..255 fits
+    vid.v   v16                     # v24[i] = i (e16)
+    vcompress.vm v24, v16, v0       # compress matched indices (in-place)
     addi    t1, t1, -1              # index of last element
-    vslidedown.vx v20, v20, t1      # move last element to position 0
-    vmv.x.s a5, v20                 # extract offset value
+    vslidedown.vx v24, v24, t1      # move last element to position 0
+    vmv.x.s a5, v24                 # extract offset value
     j       .Lvec_calc_result
 
     /* ========== Found match in second block (v12) ========== */
@@ -93,11 +96,12 @@ ENTRY(__memrchr_vector)
     beq     t1, t2, .Lvec_single_match
     
     /* Multiple matches: find the last one */
-    vid.v   v16
-    vcompress.vm v20, v16, v0
-    addi    t1, t1, -1
-    vslidedown.vx v20, v20, t1
-    vmv.x.s a5, v20
+    vsetvli x0, t0, e16, m8, ta, ma # widen SEW to e16 so index 0..255 fits
+    vid.v   v16                    # v24[i] = i (e16)
+    vcompress.vm v24, v16, v0       # compress matched indices (in-place)
+    addi    t1, t1, -1              # index of last element
+    vslidedown.vx v24, v24, t1      # move last element to position 0
+    vmv.x.s a5, v24                 # extract offset value
     j       .Lvec_calc_result
 
     /* ========== Single match case ========== */
@@ -112,5 +116,7 @@ ENTRY(__memrchr_vector)
 .Lnomatch:
     li      a0, 0
     ret
+
+    .option pop
 
 END(__memrchr_vector)

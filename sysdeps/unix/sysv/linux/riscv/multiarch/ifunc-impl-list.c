@@ -28,6 +28,7 @@ __libc_ifunc_impl_list (const char *name, struct libc_ifunc_impl *array,
 
   bool fast_unaligned = false;
   bool v_ext = false;
+  bool zicboz_ext = false;
 
   struct riscv_hwprobe pair = { .key = RISCV_HWPROBE_KEY_CPUPERF_0 };
   if (__riscv_hwprobe (&pair, 1, 0, NULL, 0) == 0
@@ -41,6 +42,9 @@ __libc_ifunc_impl_list (const char *name, struct libc_ifunc_impl *array,
       && (pair.value & RISCV_HWPROBE_IMA_V) == RISCV_HWPROBE_IMA_V)
     v_ext = true;
 
+  if (pair.value & RISCV_HWPROBE_EXT_ZICBOZ)
+    zicboz_ext = true;
+
   IFUNC_IMPL (i, name, memcpy,
 	      IFUNC_IMPL_ADD (array, i, memcpy, fast_unaligned,
 			      __memcpy_noalignment)
@@ -48,7 +52,7 @@ __libc_ifunc_impl_list (const char *name, struct libc_ifunc_impl *array,
 	      IFUNC_IMPL_ADD (array, i, memcpy, 1, __memcpy_generic))
 
   IFUNC_IMPL (i, name, memset,
-	      IFUNC_IMPL_ADD (array, i, memset, v_ext,
+	      IFUNC_IMPL_ADD (array, i, memset, (v_ext && zicboz_ext),
 			      __memset_vector)
 	      IFUNC_IMPL_ADD (array, i, memset, 1, __memset_generic))
 
@@ -63,7 +67,9 @@ __libc_ifunc_impl_list (const char *name, struct libc_ifunc_impl *array,
 
   IFUNC_IMPL (i, name, rawmemchr,
               IFUNC_IMPL_ADD (array, i, rawmemchr, v_ext,
-                              __rawmemchr_vector))
+                              __rawmemchr_vector)
+              IFUNC_IMPL_ADD (array, i, rawmemchr, 1,
+                              __rawmemchr_generic))
 
   IFUNC_IMPL (i, name, memmove,
               IFUNC_IMPL_ADD (array, i, memmove, v_ext,

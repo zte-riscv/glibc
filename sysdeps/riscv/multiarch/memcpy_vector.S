@@ -4,6 +4,8 @@
 .p2align 2
 
 ENTRY (__memcpy_vector)
+    .option push
+    .option arch, +v
     beqz    a2, .Ldone
     mv      t6, a0
     
@@ -41,6 +43,8 @@ L(copy32_128):
 
     # --- Copy 65..128 bytes ---
 L(copy128):
+    li      t3, 64
+    vsetvli zero, t3, e8, m4, ta, ma  # vl=64 for all VLEN
     addi    t4, t0, -64
     vle8.v  v8, (t4)
     addi    t4, t1, -64
@@ -70,7 +74,8 @@ L(copy_long):
 
     vse8.v  v3, (a0)                  # str D_q, [dstin]
     
-    vsetvli zero, a2, e8, m2, ta, ma
+    li      t4, 32
+    vsetvli zero, t4, e8, m2, ta, ma  # vl=32 for all VLEN
     vle8.v  v0, (a1)                  # A_q B_q
    
     addi    t4, a1, 32
@@ -125,5 +130,7 @@ L(copy64_from_end):
        
 .Ldone:
     ret
+
+    .option pop
 
 END (__memcpy_vector)
