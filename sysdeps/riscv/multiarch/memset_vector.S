@@ -149,9 +149,7 @@ L_zva_64:
 
     .p2align 3
 1:  addi    dst, dst, 64
-    vse8.v  v0, (dst)
-    addi    tmp1, dst, 32
-    vse8.v  v0, (tmp1)
+    cbo.zero (dst)
     addi    count, count, -64
     bgtz    count, 1b
 2:  ret
