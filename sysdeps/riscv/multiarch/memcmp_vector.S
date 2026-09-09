@@ -8,6 +8,8 @@
 .text
 .p2align 2
 ENTRY(__memcmp_vector)
+    .option push
+    .option arch, +v
     mv t2, zero
     beqz a2, .Ldone
 
@@ -67,5 +69,6 @@ ENTRY(__memcmp_vector)
     mv a0, t2
     ret
 
+    .option pop
 
 END(__memcmp_vector)

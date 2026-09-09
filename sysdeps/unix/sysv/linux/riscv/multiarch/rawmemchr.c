@@ -31,6 +31,7 @@
 
 extern __typeof (__redirect_rawmemchr) __libc_rawmemchr;
 extern __typeof (__redirect_rawmemchr) __rawmemchr_vector attribute_hidden;
+extern __typeof (__redirect_rawmemchr) __rawmemchr_generic attribute_hidden;
 
 static inline __typeof (__redirect_rawmemchr) *
 select_rawmemchr_ifunc (uint64_t dl_hwcap, __riscv_hwprobe_t hwprobe_func)
@@ -40,7 +41,7 @@ select_rawmemchr_ifunc (uint64_t dl_hwcap, __riscv_hwprobe_t hwprobe_func)
       && (v & RISCV_HWPROBE_IMA_V) == RISCV_HWPROBE_IMA_V)
     return __rawmemchr_vector;
 
-  return __libc_rawmemchr;
+  return __rawmemchr_generic;
 }
 
 riscv_libc_ifunc (__libc_rawmemchr, select_rawmemchr_ifunc);

@@ -1,5 +1,5 @@
-/* Re-include the default memcpy implementation.
-   Copyright (C) 2024 Free Software Foundation, Inc.
+/* Re-include the default memcmp implementation.
+   Copyright (C) 2026 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
 
    The GNU C Library is free software; you can redistribute it and/or
@@ -20,7 +20,11 @@
 
 #if IS_IN(libc)
 # define MEMCMP __memcmp_generic
-# undef libc_hidden_builtin_def
-# define libc_hidden_builtin_def(x)
+# undef libc_hidden_def
+# define libc_hidden_def(x)
+# undef weak_alias
+# define weak_alias(x, x2)
+# undef strong_alias
+# define strong_alias(x, x2)
+# include <string/memcmp.c>
 #endif
-#include <string/memcmp.c>
